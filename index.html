@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>King OS Pro - Industrial Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Plus+Jakarta+Sans:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030712; --glass: rgba(15, 23, 42, 0.9);
+            --accent: #38bdf8; --text: #f1f5f9; --border: rgba(255, 255, 255, 0.1);
+            --danger: #ef4444; --warning: #facc15;
+            --g1: #38bdf8; --g2: #fbbf24; --g3: #a855f7; --g4: #10b981;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+        body { 
+            background: radial-gradient(circle at top right, #1e293b, #020617);
+            color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0; display: flex; height: 100vh; overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px; background: var(--glass); backdrop-filter: blur(25px);
+            border-right: 1px solid var(--border); padding: 30px; display: flex; flex-direction: column;
+        }
+        .logo { font-family: 'Orbitron', sans-serif; font-weight: 700; color: var(--accent); letter-spacing: 2px; margin-bottom: 30px; font-size: 1.2rem; }
+
+        .btn {
+            background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+            color: var(--text); padding: 12px; border-radius: 12px; cursor: pointer;
+            margin-bottom: 8px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem;
+        }
+        .btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.1); transform: translateX(5px); }
+        .btn-primary { background: var(--accent); color: var(--bg); border: none; font-weight: 800; }
+
+        /* Main View */
+        .main { flex: 1; padding: 30px; overflow-y: auto; }
+        
+        .dashboard-header { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--glass); padding: 20px; border-radius: 20px; border: 1px solid var(--border); position: relative; overflow: hidden; }
+        .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; height: 4px; width: 100%; background: var(--accent); opacity: 0.3; }
+        .stat-card span { font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; }
+        .stat-card h2 { margin: 8px 0 0; font-family: 'Orbitron', sans-serif; color: var(--accent); }
+
+        /* Matrix Styling */
+        .matrix-card { background: var(--glass); border-radius: 24px; padding: 25px; border: 1px solid var(--border); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        table { width: 100%; border-collapse: separate; border-spacing: 6px; }
+        th { padding: 12px; font-size: 0.75rem; color: #94a3b8; cursor: pointer; }
+        td { padding: 14px; background: rgba(255,255,255,0.02); border-radius: 10px; border: 1px solid var(--border); text-align: center; font-weight: 700; cursor: pointer; }
+        
+        .editable-label { border-bottom: 1px dashed var(--accent); cursor: pointer; padding: 2px 5px; }
+        .editable-label:hover { background: rgba(56, 189, 248, 0.1); }
+
+        /* Colors & Bottleneck */
+        .bottleneck { border: 2px solid var(--danger) !important; color: var(--danger) !important; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+        .g-1 { border-color: var(--g1) !important; color: var(--g1); background: rgba(56, 189, 248, 0.1) !important; }
+        .g-2 { border-color: var(--g2) !important; color: var(--g2); background: rgba(251, 191, 36, 0.1) !important; }
+        .g-3 { border-color: var(--g3) !important; color: var(--g3); background: rgba(168, 85, 247, 0.1) !important; }
+        .g-4 { border-color: var(--g4) !important; color: var(--g4); background: rgba(16, 185, 129, 0.1) !important; }
+
+        #modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-box { background: #0f172a; padding: 30px; border-radius: 20px; border: 1px solid var(--accent); width: 300px; text-align: center; }
+        input { background: #1e293b; border: 1px solid var(--border); color: white; padding: 12px; border-radius: 10px; width: 100%; font-size: 1rem; outline: none; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo">KING.PRO</div>
+    <button class="btn btn-primary" onclick="applyKingIterative()">⚡ RUN KING ANALYSIS</button>
+    
+    <p class="nav-label" style="font-size: 0.6rem; color: #64748b; margin-top: 25px;">STRUCTURE MANAGEMENT</p>
+    <button class="btn" onclick="addRow()"><span>➕ Add Piece</span></button>
+    <button class="btn" onclick="addCol()"><span>➕ Add Machine</span></button>
+    <button class="btn" style="color:var(--danger)" onclick="removeLastRow()"><span>➖ Remove Piece</span></button>
+    <button class="btn" style="color:var(--danger)" onclick="removeLastCol()"><span>➖ Remove Machine</span></button>
+    
+    <button class="btn" style="margin-top: auto; opacity: 0.5" onclick="resetAll()">♻️ FACTORY RESET</button>
+</aside>
+
+<main class="main">
+    <div class="dashboard-header">
+        <div class="stat-card"><span>Global Efficiency (GEI)</span><h2 id="geiVal">0%</h2></div>
+        <div class="stat-card"><span>Bottlenecks Detected</span><h2 id="bnCount" style="color: var(--danger)">0</h2></div>
+        <div class="stat-card"><span>Production Cells</span><h2 id="cellCount">0</h2></div>
+    </div>
+
+    <div class="matrix-card">
+        <table id="matrix">
+            <thead><tr id="hRow"></tr></thead>
+            <tbody id="bRow"></tbody>
+        </table>
+    </div>
+</main>
+
+<div id="modal" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3 id="modalTitle" style="margin-top:0">Update Value</h3>
+        <input type="text" id="mainInput">
+        <button class="btn btn-primary" onclick="confirmUpdate()" style="margin-top:20px; width:100%">CONFIRM</button>
+    </div>
+</div>
+
+<script>
+    let state = {
+        machines: ["Machine 1", "Machine 2", "Machine 3", "Machine 4"],
+        parts: ["Piece A", "Piece B", "Piece C", "Piece D"],
+        matrix: [[1,0,3,0], [0,2,0,4], [1,0,3,0], [0,2,0,1]],
+        groups: []
+    };
+
+    let activeEdit = { type: '', r: 0, c: 0 };
+
+    function save() { localStorage.setItem('king_industrial_v10', JSON.stringify(state)); render(); }
+
+    function calculateEfficiency() {
+        let totalOnes = 0; let insideGroups = 0;
+        state.matrix.forEach((row, r) => {
+            row.forEach((val, c) => {
+                if(val > 0) {
+                    totalOnes++;
+                    let isInside = state.groups.some(g => g.some(cell => cell[0] === r && cell[1] === c));
+                    if(isInside) insideGroups++;
+                }
+            });
+        });
+        let gei = totalOnes === 0 ? 0 : Math.round((insideGroups / totalOnes) * 100);
+        document.getElementById('geiVal').innerText = gei + "%";
+        document.getElementById('bnCount').innerText = totalOnes - insideGroups;
+        document.getElementById('cellCount').innerText = state.groups.length;
+    }
+
+    function detectGroups() {
+        let visited = Array.from({length: state.parts.length}, () => Array(state.machines.length).fill(false));
+        let groups = [];
+        for(let r=0; r<state.parts.length; r++) {
+            for(let c=0; c<state.machines.length; c++) {
+                if(state.matrix[r][c] > 0 && !visited[r][c]) {
+                    let newGroup = []; let q = [[r, c]]; visited[r][c] = true;
+                    while(q.length > 0) {
+                        let [currR, currC] = q.shift(); newGroup.push([currR, currC]);
+                        [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dr, dc]) => {
+                            let nr = currR+dr, nc = currC+dc;
+                            if(nr>=0 && nr<state.parts.length && nc>=0 && nc<state.machines.length && state.matrix[nr][nc]>0 && !visited[nr][nc]) {
+                                visited[nr][nc] = true; q.push([nr, nc]);
+                            }
+                        });
+                    }
+                    if(newGroup.length > 1) groups.push(newGroup); // تكتل حقيقي
+                }
+            }
+        }
+        state.groups = groups;
+    }
+
+    function render() {
+        const h = document.getElementById('hRow'); const b = document.getElementById('bRow');
+        h.innerHTML = '<th>ID</th>' + state.machines.map((m, i) => 
+            `<th><span class="editable-label" onclick="openModal('col', 0, ${i})">${m}</span></th>`).join('');
+        
+        b.innerHTML = '';
+        state.parts.forEach((p, rIdx) => {
+            let rowHtml = `<td style="color:var(--accent); font-family:Orbitron"><span class="editable-label" onclick="openModal('row', ${rIdx}, 0)">${p}</span></td>`;
+            state.matrix[rIdx].forEach((val, cIdx) => {
+                let colorClass = ""; let isBN = val > 0;
+                state.groups.forEach((g, gIdx) => {
+                    if(g.some(cell => cell[0] === rIdx && cell[1] === cIdx)) {
+                        colorClass = `g-${(gIdx % 4) + 1}`; isBN = false;
+                    }
+                });
+                rowHtml += `<td class="${val > 0 ? (isBN ? 'bottleneck' : colorClass) : ''}" onclick="openModal('cell', ${rIdx}, ${cIdx})">
+                    ${val > 0 ? val : '·'}
+                </td>`;
+            });
+            b.innerHTML += `<tr>${rowHtml}</tr>`;
+        });
+        calculateEfficiency();
+    }
+
+    // Modal System
+    function openModal(type, r, c) {
+        activeEdit = { type, r, c };
+        const input = document.getElementById('mainInput');
+        document.getElementById('modalTitle').innerText = (type === 'cell') ? 'Update Value' : 'Rename Item';
+        input.value = (type === 'cell') ? state.matrix[r][c] : (type === 'row' ? state.parts[r] : state.machines[c]);
+        input.type = (type === 'cell') ? 'number' : 'text';
+        document.getElementById('modal').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+    function confirmUpdate() {
+        const val = document.getElementById('mainInput').value;
+        if(activeEdit.type === 'cell') state.matrix[activeEdit.r][activeEdit.c] = parseInt(val) || 0;
+        else if(activeEdit.type === 'row') state.parts[activeEdit.r] = val;
+        else if(activeEdit.type === 'col') state.machines[activeEdit.c] = val;
+        detectGroups(); closeModal(); save();
+    }
+
+    // King ROC Algorithm
+    function applyKingIterative() {
+        let changed = true;
+        while(changed) {
+            let old = JSON.stringify(state.matrix);
+            let rW = state.parts.map((p, i) => ({ n: p, d: state.matrix[i], w: parseInt(state.matrix[i].map(v => v > 0 ? 1 : 0).join(''), 2) }));
+            rW.sort((a, b) => b.w - a.w);
+            state.parts = rW.map(x => x.n); state.matrix = rW.map(x => x.d);
+            let cW = state.machines.map((m, j) => {
+                let b = state.matrix.map(row => row[j] > 0 ? 1 : 0).join('');
+                return { n: m, idx: j, w: parseInt(b, 2) };
+            });
+            cW.sort((a, b) => b.w - a.w);
+            state.matrix = state.matrix.map(row => cW.map(x => row[x.idx]));
+            state.machines = cW.map(x => x.n);
+            if(JSON.stringify(state.matrix) === old) changed = false;
+        }
+        detectGroups(); save();
+    }
+
+    // Helper functions
+    function addRow() { state.parts.push("New Part"); state.matrix.push(new Array(state.machines.length).fill(0)); save(); }
+    function addCol() { state.machines.push("New Machine"); state.matrix.forEach(r => r.push(0)); save(); }
+    function removeLastRow() { if(state.parts.length > 1) { state.parts.pop(); state.matrix.pop(); save(); } }
+    function removeLastCol() { if(state.machines.length > 1) { state.machines.pop(); state.matrix.forEach(r => r.pop()); save(); } }
+    function resetAll() { if(confirm("Reset System?")) { localStorage.removeItem('king_industrial_v10'); location.reload(); } }
+
+    window.onload = () => { let d = localStorage.getItem('king_industrial_v10'); if(d) state = JSON.parse(d); detectGroups(); render(); };
+</script>
+</body>
+</html>
